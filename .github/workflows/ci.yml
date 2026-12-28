@@ -1,0 +1,78 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff format --check
+      - run: uv run --no-sync ruff check
+      - run: uv run --no-sync ty check
+      - run: uv sync --locked --group docs
+      - run: uv run --no-sync mkdocs build --strict
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv run --locked pytest --cov
+      - name: Generate lcov report
+        if: matrix.python-version == '3.12' && github.event_name == 'push'
+        run: uv run --locked coverage lcov -o coverage.lcov
+      - name: Upload coverage to Coveralls
+        continue-on-error: true
+
+        if: matrix.python-version == '3.12' && github.event_name == 'push'
+        uses: coverallsapp/github-action@v2
+        with:
+          file: coverage.lcov
+
+  test-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        resolution: [lowest-direct, highest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --resolution ${{ matrix.resolution }} --upgrade-package pytest
+      - run: uv run --no-sync pytest --cov
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          python-version: "3.12"
+      - run: uv build --no-sources
+      - run: uv run --isolated --no-project --with dist/*.whl scripts/smoke_test.py
+      - run: uv run --isolated --no-project --with dist/*.tar.gz scripts/smoke_test.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/

@@ -1,0 +1,65 @@
+[project]
+name = "pytest-dotted"
+version = "0.1.0"
+description = "Collect colocated Python tests with names such as example.test.py."
+readme = "README.md"
+authors = [{ name = "Fedor Ratschew", email = "feodor.ra@me.com" }]
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["pytest", "testing", "collection", "colocated-tests"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = ["pytest>=9,<10"]
+
+[project.urls]
+Documentation = "https://feodor-ra.github.io/pytest-dotted/"
+Repository = "https://github.com/feodor-ra/pytest-dotted"
+Issues = "https://github.com/feodor-ra/pytest-dotted/issues"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest-cov~=7.1.0", "pytest-xdist~=3.7", "ruff==0.17.8", "ty==1.5.0"]
+docs = ["mkdocs-material~=9.7.7", "mkdocs-static-i18n~=1.3.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.coverage.run]
+source = ["pytest_dotted"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+
+[tool.ruff]
+line-length = 120
+preview = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["CPY", "missing-trailing-comma"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["assert", "implicit-namespace-package", "D", "magic-value-comparison"]
+"scripts/**" = ["assert", "implicit-namespace-package"]
+
+[tool.ty.rules]
+all = "error"
