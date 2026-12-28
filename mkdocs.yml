@@ -1,0 +1,39 @@
+site_name: pytest-dotted
+site_description: Collect *.test.py files in Python packages.
+site_url: https://feodor-ra.github.io/pytest-dotted/
+repo_url: https://github.com/feodor-ra/pytest-dotted
+repo_name: feodor-ra/pytest-dotted
+edit_uri: edit/main/docs/
+exclude_docs: |
+  superpowers/
+
+copyright: MIT License
+
+theme:
+  name: material
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - content.code.copy
+    - navigation.top
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+plugins:
+  - search:
+      lang: [en, ru]
+  - i18n:
+      docs_structure: folder
+      languages:
+        - locale: en
+          name: English
+          default: true
+          build: true
+        - locale: ru
+          name: Русский
+          build: true
+
+nav:
+  - index.md
